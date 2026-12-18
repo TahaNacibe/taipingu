@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,6 @@
     <title>Taipingu - Japanese Typing Game</title>
     <link rel="icon" type="image/png" href="favicon.png" />
 
-    <!-- Info & images for search engines & social media -->
     <meta
       name="description"
       content="Type Japanese sentences for fun and proficiency!"
@@ -17,26 +16,7 @@
       name="keywords"
       content="taipingu, typing, japanese, typing test, typing game"
     />
-    <meta property="og:url" content="https://taipingu.link" />
-    <meta property="og:type" content="website" />
-    <!-- Discord uses this -->
-    <meta property="og:title" content="Taipingu - Japanese Typing Game" />
-    <meta name="twitter:title" content="Taipingu - Japanese Typing Game" />
-    <meta
-      property="og:image"
-      content="https://github.com/user-attachments/assets/fc1b44ea-119b-4194-9c0e-190ec209a5f3"
-    />
-    <meta
-      name="twitter:image"
-      content="https://github.com/user-attachments/assets/fc1b44ea-119b-4194-9c0e-190ec209a5f3"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta id="metaThemeColor" name="theme-color" content="#ff9ba4" />
-    <meta
-      property="og:description"
-      content="Type Japanese sentences in your browser for fun and proficiency!"
-    />
-    <!-- End - Info & images for search engines & social media -->
+    <meta id="metaThemeColor" name="theme-color" content="#ffffff" />
 
     <link
       rel="preload"
@@ -49,161 +29,388 @@
     <script defer src="./icons.js"></script>
     <script type="module" src="index.js"></script>
     <link rel="stylesheet" href="index.css" />
-
-    <script
-      data-goatcounter="https://taipingu.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
-    ></script>
   </head>
 
-  <body class="loading" style="background: url('./waves.webp')">
-    <div id="sentenceCountElement" style="display: none"></div>
-
-    <main>
-      <div class="description">
-        <em>Taipingu</em> is a simple web-based
-        <em>Japanese typing game</em> featuring thousands of sentences from
-        Tatoeba, including furigana, translation in many languages and
-        recordings from native speakers.
-        <br />
-        <br />
-        If you're on mobile, switch to a computer to get started!
-        <br />
-        <br />
-        You can also check out the code on GitHub ↓
-        <br />
+  <body class="loading" data-view="menu">
+    <!-- TOP BAR -->
+    <header id="topbar">
+      <div class="bar-group">
+        <button id="menuButton" class="chip" title="Choose a mode">
+          <custom-icon name="grid"></custom-icon>
+          <span id="modeLabel">Modes</span>
+        </button>
+        <button id="vocabButton" class="chip" title="Words and kanji you have seen">
+          <custom-icon name="book"></custom-icon>
+          <span>Vocabulary</span>
+          <span id="vocabBadge" class="badge">0</span>
+        </button>
       </div>
-      <nav class="links">
-        <a href="https://taipingu.link" id="logo"
-          >Taipingu<span class="domain">.link</span></a
-        >
-        <a
-          class="button"
-          target="_blank"
-          href="https://github.com/entibo/taipingu"
-        >
-          <custom-icon name="github"></custom-icon>
-          <!-- <span><span class="bold">GitHub</span>で見る</span> -->
-          <span>GitHub</span>
-        </a>
-        <a class="button" target="_blank" href="https://discord.gg/pbaFq2RebV">
-          <custom-icon name="discord"></custom-icon>
-          <!-- <span><span class="bold">Discord</span>に参加</span> -->
-          <span>Discord</span>
-        </a>
+
+      <div class="bar-group stats">
+        <div class="stat" id="timerStat" hidden>
+          <span class="stat-label">Time</span>
+          <span id="timerValue" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Streak</span>
+          <span id="streakValue" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Accuracy</span>
+          <span id="accuracyValue" class="stat-value">–</span>
+        </div>
+        <div class="stat" id="speedStat">
+          <span class="stat-label">Speed</span>
+          <span class="stat-value"
+            ><span id="speedValue"><!-- number rendered using ::before --></span
+            ><span class="wpm">wpm</span></span
+          >
+        </div>
+      </div>
+
+      <div class="bar-group right">
+        <button class="chip toggle quick" id="quickFurigana" data-setting="furigana" title="Furigana (Tab)">
+          ふりがな
+        </button>
+        <button class="chip toggle quick" id="quickHint" data-setting="hintLetter" title="Expected-letter hint on the dot">
+          ヒント
+        </button>
+        <button class="chip toggle quick" id="quickTranslation" data-setting="translationEnabled" title="Translation">
+          翻訳
+        </button>
+        <button class="chip toggle quick" id="quickAudio" data-setting="audio" title="Voice (Space)">
+          音声
+        </button>
+        <span class="divider"></span>
+        <button id="themeButton" class="icon-btn" title="Switch light / dark theme">
+          <custom-icon id="themeIcon" name="moon"></custom-icon>
+        </button>
+        <button id="settingsButton" class="icon-btn" title="Settings">
+          <custom-icon name="sliders"></custom-icon>
+        </button>
+      </div>
+    </header>
+    <div id="timerTrack"><div id="timerBar"></div></div>
+
+    <!-- MODE SELECT -->
+    <section id="menuView" class="view">
+      <div class="view-inner">
+        <h1 class="view-title">Choose a mode</h1>
+
+        <div id="resumeBox" class="resume-box" hidden>
+          <span id="resumeText"></span>
+          <span class="spacer"></span>
+          <button id="resumeButton" class="btn primary">Resume</button>
+          <button id="endRunButton" class="btn">End run</button>
+        </div>
+
+        <div class="mode-grid">
+          <article class="mode-card">
+            <header>
+              <span class="mode-key">1</span>
+              <h2>Classic <span class="jp">基本</span></h2>
+            </header>
+            <p>
+              Endless sentences. Finish one, see if you got it right, press
+              Enter for the next.
+            </p>
+            <div class="mode-meta" id="metaClassic"></div>
+            <button class="btn primary" data-start="classic">Start</button>
+          </article>
+
+          <article class="mode-card">
+            <header>
+              <span class="mode-key">2</span>
+              <h2>Weak spots <span class="jp">弱点</span></h2>
+            </header>
+            <p>
+              Sentences are picked to hit the words you get wrong most often.
+              The more you slip, the more they come back.
+            </p>
+            <div class="mode-meta" id="metaWeakness"></div>
+            <button class="btn primary" data-start="weakness">Start</button>
+          </article>
+
+          <article class="mode-card">
+            <header>
+              <span class="mode-key">3</span>
+              <h2>Speed challenge <span class="jp">速攻</span></h2>
+            </header>
+            <p>
+              Beat the clock: type as many sentences as you can before time
+              runs out. Short sentences, no waiting between them.
+            </p>
+            <label class="inline-field">
+              <span>Duration</span>
+              <select id="menuSpeedSeconds">
+                <option value="30">30 seconds</option>
+                <option value="60">60 seconds</option>
+                <option value="120">2 minutes</option>
+                <option value="180">3 minutes</option>
+              </select>
+            </label>
+            <div class="mode-meta" id="metaSpeed"></div>
+            <button class="btn primary" data-start="speed">Start</button>
+          </article>
+
+          <article class="mode-card">
+            <header>
+              <span class="mode-key">4</span>
+              <h2>Reverse <span class="jp">逆</span></h2>
+            </header>
+            <p>
+              You see the English sentence and type it in Japanese from
+              memory. <kbd>Tab</kbd> peeks at the answer, but counts as a
+              miss.
+            </p>
+            <div class="mode-meta" id="metaReverse"></div>
+            <button class="btn primary" data-start="reverse">Start</button>
+          </article>
+        </div>
+
+        <p class="menu-note">
+          You need a physical keyboard to play. Sentences come from
+          <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <main id="gameView" class="view">
+      <div id="stage">
+        <div id="promptElement" dir="auto"></div>
+
+        <div id="sentenceContainer">
+          <div id="highlightElement"></div>
+
+          <div id="sentenceElement"></div>
+
+          <div id="hintElement">
+            <custom-icon name="return"></custom-icon>
+          </div>
+        </div>
+
+        <div id="triesElement" aria-live="polite"></div>
+        <div id="translationElement" dir="auto"></div>
+
+        <div id="resultBanner" role="status">
+          <span id="resultIcon"></span>
+          <span id="resultText"></span>
+          <span id="resultDetail"></span>
+          <kbd class="key" id="resultKey">enter</kbd>
+        </div>
+      </div>
+
+      <footer id="footer">
+        <span><kbd>tab</kbd> furigana</span>
+        <span><kbd>space</kbd> voice</span>
+        <span><kbd>esc</kbd> restart sentence</span>
+        <span><kbd>enter</kbd> skip / next</span>
         <a
           id="sentenceOriginLink"
-          class="button hidden"
+          class="origin hidden"
           target="_blank"
-          href="https://tatoeba.org/en/sentences/search?from=jpn&sort=modified&sort_reverse"
+          rel="noopener"
+          href="https://tatoeba.org"
+          >Sentence <span id="sentenceIdElement">0</span> on Tatoeba</a
         >
-          <div class="legend">
-            Sentence <span id="sentenceIdElement">0</span>
-          </div>
-          <span>この文を<span class="bold">Tatoeba</span>で見る</span>
-        </a>
-      </nav>
-
-      <div id="sentenceContainer">
-        <div id="highlightElement"></div>
-
-        <div id="sentenceElement">
-          <!-- For reference only -->
-          <template>
-            <span data-target="お" class="text complete">お</span>
-            <ruby>
-              <span class="text">前</span>
-              <rt>
-                <span data-target="ま" class="active">ま</span>
-                <span data-target="え">え</span>
-              </rt>
-            </ruby>
-            <span data-target="は" class="text">は</span>
-          </template>
-        </div>
-
-        <div id="hintElement">
-          <custom-icon name="return"></custom-icon>
-        </div>
-
-        <div id="translationElement" dir="auto"></div>
-      </div>
-
-      <div class="settings">
-        <label for="furiganaCheckbox" class="button custom-checkbox">
-          <div class="legend">Pronunciation</div>
-          <input type="checkbox" id="furiganaCheckbox" />
-          <custom-icon name="unchecked"></custom-icon>
-          <custom-icon name="checked"></custom-icon>
-          ふりがな
-          <kbd class="key">tab</kbd>
-        </label>
-
-        <label for="translationCheckbox" class="button custom-checkbox">
-          <div class="legend">Translation</div>
-          <input type="checkbox" id="translationCheckbox" />
-          <custom-icon name="unchecked"></custom-icon>
-          <custom-icon name="checked"></custom-icon>
-          <select id="languageSelect">
-            <option value="">翻訳オフ</option>
-          </select>
-        </label>
-
-        <label for="fontCheckbox" class="button custom-checkbox">
-          <div class="legend">Font</div>
-          <input type="checkbox" id="fontCheckbox" />
-          <custom-icon name="unchecked"></custom-icon>
-          <custom-icon name="checked"></custom-icon>
-          明朝体
-        </label>
-
-        <label for="audioCheckbox" class="button custom-checkbox">
-          <div class="legend">Voice</div>
-          <div id="sentenceVoiceContainer" class="icon-text hidden">
-            <custom-icon name="user-voice"></custom-icon>
-            <span id="sentenceVoiceElement">Voice Actor</span>
-          </div>
-          <input type="checkbox" id="audioCheckbox" />
-          <custom-icon name="unchecked"></custom-icon>
-          <custom-icon name="checked"></custom-icon>
-          音声
-          <kbd class="key">space</kbd>
-        </label>
-
-        <div class="readings">
-          <div
-            class="legend hover-info"
-            title='Number of new kanji to be included in sentences; a kanji is marked as "known" when you type it while furigana is disabled'
-          >
-            New kanji
-          </div>
-          <label class="button"
-            ><input type="radio" name="unknownReadings" value="0" />０</label
-          >
-          <label class="button"
-            ><input type="radio" name="unknownReadings" value="1" />１</label
-          >
-          <label class="button"
-            ><input type="radio" name="unknownReadings" value="null" />＊</label
-          >
-        </div>
-
-        <button id="restartButton" class="button hidden">
-          <div class="legend">Typing speed</div>
-          <div id="speedElement">
-            <!-- number rendered using ::before -->
-            <span class="wpm">wpm</span>
-          </div>
-          <kbd class="key">escape</kbd>
-        </button>
-
-        <button id="nextSentenceButton" class="button">
-          <div class="legend">Next</div>
-          <span>次<span class="no">の</span>文</span>
-          <kbd class="key">enter</kbd>
-        </button>
-      </div>
+      </footer>
+      <p class="keyboard-note">Switch to a computer with a keyboard to play.</p>
     </main>
+
+    <!-- VOCABULARY -->
+    <section id="vocabView" class="view">
+      <div class="view-inner wide">
+        <div class="vocab-head">
+          <h1 class="view-title">Vocabulary</h1>
+          <span id="vocabSummary" class="muted"></span>
+          <span class="spacer"></span>
+          <button id="vocabBackButton" class="btn">Back</button>
+        </div>
+
+        <div class="vocab-tools">
+          <div class="segmented" id="vocabFilter">
+            <button data-filter="all" class="active">All</button>
+            <button data-filter="word">Words</button>
+            <button data-filter="kanji">Kanji</button>
+          </div>
+          <input id="vocabSearch" type="search" placeholder="Search…" autocomplete="off" />
+          <select id="vocabSort">
+            <option value="last">Recently seen</option>
+            <option value="mistakes">Most mistakes</option>
+            <option value="seen">Most seen</option>
+            <option value="text">Alphabetical</option>
+          </select>
+          <button id="fetchMeanings" class="btn" title="Look up meanings of the items shown">
+            Look up meanings
+          </button>
+        </div>
+
+        <div class="vocab-export">
+          <span class="muted">Export to Anki:</span>
+          <button id="exportAll" class="btn"><custom-icon name="download"></custom-icon> All</button>
+          <button id="exportWords" class="btn"><custom-icon name="download"></custom-icon> Words only</button>
+          <button id="exportKanji" class="btn"><custom-icon name="download"></custom-icon> Kanji only</button>
+          <button id="exportSelected" class="btn primary"><custom-icon name="download"></custom-icon> Selected (<span id="selectedCount">0</span>)</button>
+          <label class="check-inline" title="Look up missing meanings online before exporting">
+            <input type="checkbox" id="includeMeanings" checked /> include meanings
+          </label>
+          <span id="vocabBusy" class="muted"></span>
+        </div>
+
+        <div class="vocab-table">
+          <div class="v-row v-header">
+            <label class="v-check"><input type="checkbox" id="vocabSelectAll" title="Select everything shown" /></label>
+            <span class="v-text">Item</span>
+            <span class="v-kana">Reading</span>
+            <span class="v-meaning">Meaning</span>
+            <span class="v-num">Seen</span>
+            <span class="v-num">Misses</span>
+            <span class="v-date">Last seen</span>
+          </div>
+          <div id="vocabList"></div>
+          <div id="vocabEmpty" class="empty" hidden></div>
+        </div>
+        <div class="vocab-foot">
+          <button id="vocabShowMore" class="btn" hidden>Show more</button>
+          <span class="spacer"></span>
+          <button id="removeSelected" class="btn danger"><custom-icon name="trash"></custom-icon> Remove selected</button>
+        </div>
+        <p class="menu-note">
+          Anki: open Anki, choose <em>File → Import</em> and pick the exported
+          .txt file. The deck, tags and card fields are set up automatically.
+          Kana-only words are not tracked, since the sentence data only marks
+          readings for kanji.
+        </p>
+      </div>
+    </section>
+
+    <!-- SETTINGS DRAWER -->
+    <div id="drawerBackdrop" hidden></div>
+    <aside id="settingsDrawer" aria-hidden="true">
+      <div class="drawer-head">
+        <h2>Settings</h2>
+        <button id="closeSettings" class="icon-btn" title="Close"><custom-icon name="x"></custom-icon></button>
+      </div>
+
+      <div class="drawer-body">
+        <section>
+          <h3>Reading help</h3>
+          <label class="switch"><input type="checkbox" id="setFurigana" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Furigana</strong><small>Show the reading above kanji <kbd>tab</kbd></small></span>
+          </label>
+          <label class="switch"><input type="checkbox" id="setHint" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Expected-letter hint</strong><small>The dot shows the next letter to type</small></span>
+          </label>
+          <label class="switch"><input type="checkbox" id="setHard" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Hard mode</strong><small>Hides furigana and the hint together, so you have to know it</small></span>
+          </label>
+          <label class="switch"><input type="checkbox" id="setHover" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Hover dictionary</strong><small>Hover a dashed kanji to look up its meaning online</small></span>
+          </label>
+        </section>
+
+        <section>
+          <h3>Sentence</h3>
+          <label class="switch"><input type="checkbox" id="setTranslation" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Translation</strong><small>Show the translation under the sentence</small></span>
+          </label>
+          <label class="field">
+            <span>Translation language</span>
+            <select id="languageSelect"><option value="">Off</option></select>
+          </label>
+          <label class="switch"><input type="checkbox" id="setAudio" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Voice</strong><small>Native recordings, only sentences that have one <kbd>space</kbd></small></span>
+          </label>
+          <label class="switch"><input type="checkbox" id="setMincho" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Serif font</strong><small>明朝体</small></span>
+          </label>
+        </section>
+
+        <section>
+          <h3>Challenge</h3>
+          <label class="field">
+            <span>Mistakes allowed per sentence</span>
+            <select id="allowedMistakes">
+              <option value="0">0 – one slip fails it</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="inf">Unlimited</option>
+            </select>
+          </label>
+          <label class="switch"><input type="checkbox" id="setTimer" />
+            <span class="track"></span>
+            <span class="switch-text"><strong>Timer per sentence</strong><small>Run out of time and the run ends</small></span>
+          </label>
+          <label class="field" id="timerSecondsField">
+            <span>Seconds per sentence</span>
+            <input type="number" id="timerSeconds" min="3" max="300" step="1" />
+          </label>
+          <label class="field">
+            <span>Speed challenge length</span>
+            <select id="speedSeconds">
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="120">2 minutes</option>
+              <option value="180">3 minutes</option>
+            </select>
+          </label>
+        </section>
+
+        <section>
+          <h3 title='A kanji is marked "known" when you type it while furigana is off'>New kanji per sentence</h3>
+          <div class="segmented" id="unknownReadings">
+            <label><input type="radio" name="unknownReadings" value="0" />0</label>
+            <label><input type="radio" name="unknownReadings" value="1" />1</label>
+            <label><input type="radio" name="unknownReadings" value="null" />Any</label>
+          </div>
+          <p class="hint-text">
+            A kanji counts as known once you type it with furigana off.
+          </p>
+        </section>
+
+        <section>
+          <h3>Colors</h3>
+          <div class="presets" id="themePresets"></div>
+          <div class="pickers" id="colorPickers"></div>
+          <button id="resetColors" class="btn small">Reset custom colors</button>
+        </section>
+
+        <section>
+          <h3>Data</h3>
+          <button id="resetKnown" class="btn small">Forget known kanji</button>
+          <button id="clearVocab" class="btn small danger">Clear vocabulary</button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- RUN SUMMARY -->
+    <div id="summaryOverlay" hidden>
+      <div class="summary-card">
+        <h2 id="summaryTitle">Run over</h2>
+        <p id="summarySubtitle" class="muted"></p>
+        <div id="summaryStats" class="summary-stats"></div>
+        <div id="summaryMissed" class="summary-missed" hidden></div>
+        <div id="summaryHard" class="summary-hard" hidden></div>
+        <div class="summary-actions">
+          <button id="playAgainButton" class="btn primary">Play again <kbd>enter</kbd></button>
+          <button id="summaryMenuButton" class="btn">Modes</button>
+          <button id="summaryVocabButton" class="btn">Vocabulary</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="lookupTip" hidden></div>
+    <div id="toast" role="status"></div>
   </body>
 </html>

@@ -65,6 +65,7 @@ export function parseSentenceObject(sentence) {
     ? {
         ...sentence.audio,
         sources: [
+          `./voices/${sentence.audio.id}.mp3`,
           `https://tatoeba.org/en/audio/download/${sentence.audio.id}`,
           `https://api.tatoeba.org/unstable/audio/${sentence.audio.id}/file`,
         ],

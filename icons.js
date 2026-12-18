@@ -26,6 +26,24 @@ const icons = {
 
   'user-voice':
     '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M891.54-600q0 63.62-23.35 120.35-23.34 56.73-62.27 101.57-6.61 7.08-15.38 8.46-8.77 1.39-15.99-5.83-6.7-6.7-6.12-15.47.59-8.77 7.03-16.08 34.62-39.54 54.19-88.85 19.58-49.3 19.58-104.15 0-54.85-19.58-103.92-19.57-49.08-54.19-88.62-6.61-7.31-7.11-16.22t6.59-15.85q6.6-6.93 15.48-5.66 8.89 1.27 15.5 8.35 38.93 44.84 62.27 101.57 23.35 56.73 23.35 120.35Zm-188.16 0q0 25.24-8.46 48.5-8.46 23.27-23.38 42.12-5.62 7.3-14.12 7.8t-15.72-6.72q-6.7-6.7-6.82-15.2-.11-8.5 5.04-16.27 9.85-13.31 15.27-28.56 5.43-15.25 5.43-31.67 0-17.85-5.58-32.43-5.57-14.57-15.12-28.03-5.15-7.77-5.04-16.16.12-8.38 6.82-15.08 7.22-7.22 15.72-6.72t14.12 7.8q15.08 19.05 23.46 41.53 8.38 22.47 8.38 49.09ZM348.46-480q-49.5 0-84.75-35.25T228.46-600q0-49.5 35.25-84.75T348.46-720q49.5 0 84.75 35.25T468.46-600q0 49.5-35.25 84.75T348.46-480Zm-280 247.69v-24.31q0-27.61 13.92-47.76 13.93-20.16 39.31-32.08 48.69-23.69 108.08-39 59.38-15.31 118.69-15.31 59.31 0 118.69 15.31 59.39 15.31 108.08 39 25.39 11.92 39.31 32.08 13.92 20.15 13.92 47.76v24.31q0 17.62-11.96 29.58-11.96 11.96-29.58 11.96H110q-17.62 0-29.58-11.96-11.96-11.96-11.96-29.58Zm40 1.54h480v-25.85q0-16.38-9.34-26.92-9.35-10.54-22.97-17.84-37.53-19.54-94.03-34.47-56.5-14.92-113.66-14.92-57.15 0-113.65 14.92-56.5 14.93-94.04 34.47-13.62 7.3-22.96 17.84-9.35 10.54-9.35 26.92v25.85Zm240-289.23q33 0 56.5-23.5t23.5-56.5q0-33-23.5-56.5t-56.5-23.5q-33 0-56.5 23.5t-23.5 56.5q0 33 23.5 56.5t56.5 23.5Zm0-80Zm0 369.23Z"/></svg>',
+  'sun':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41\"/></svg>',
+  'moon':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg>',
+  'sliders':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0\"/><circle cx=\"15\" cy=\"6\" r=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg>',
+  'book':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M4 19.5V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2.5z\"/><path d=\"M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5\"/></svg>',
+  'x':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>',
+  'tick':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M20 6 9 17l-5-5\"/></svg>',
+  'download':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/></svg>',
+  'grid':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>',
+  'trash':
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style=\"fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\"/></svg>',
 } 
 
 customElements.define(

@@ -13,6 +13,13 @@
 - 2 font styles
 - Test your typing speed
 - Control the number of unknown kanji readings per sentence (experimental)
+- Four modes: Classic, Weak spots (sentences that target the words you get wrong), Speed challenge (beat the clock) and Reverse (English prompt, type the Japanese)
+- Each sentence is judged Correct / Incorrect (configurable mistakes allowed), then Enter moves on
+- Optional timer per sentence: run out of time and the run ends
+- Hard mode: one switch hides furigana and the expected-letter hint together (or switch each separately)
+- Vocabulary page with every word and kanji you have seen, exportable to Anki (all, words only, kanji only, or a selection)
+- Hover a dashed-underlined kanji to look up its meaning online (kanjiapi.dev)
+- Full-screen layout, light / dark / preset themes and custom colors
 
 If you're learning Japanese, you win the game when your reading speed catches up to your typing speed.  
 がんばって！
@@ -29,7 +36,12 @@ Audio recordings are served from Tatoeba.org.
 
 This app is a single page (index.html) with styles (index.css) and Javascript:
 
-- index.js — app logic, interaction, settings
+- index.js — game flow, modes, judging, timers, settings UI
+- store.js — settings, vocabulary and best scores (localStorage)
+- theme.js — theme presets and the six base colors everything derives from
+- dict.js — online word / kanji lookups (hover tooltip, Anki meanings)
+- anki.js — Anki import file (tab-separated text with Anki headers)
+- vocab-page.js — the Vocabulary page
 - romaji.js — match keyboard input with characters in a Japanese sentence
 - sentences/tatoeba/api.js — fetch random sentences based on settings
 

@@ -1,5 +1,40 @@
 {
+  "name": "taipingu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Taipingu Japanese typing game",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "data:pull": "bun sentences/tatoeba/scripts/pipeline.mjs pull",
+    "data:generate": "bun sentences/tatoeba/scripts/pipeline.mjs generate",
+    "data:build": "bun run data:pull && bun run data:generate",
+    "voices:pull": "bun sentences/tatoeba/scripts/pull-voices.mjs"
+  },
   "devDependencies": {
-    "csv-parse": "^5.6.0"
+    "csv-parse": "^5.6.0",
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "link.taipingu.desktop",
+    "productName": "Taipingu",
+    "files": [
+      "**/*",
+      "!sentences/tatoeba/tmp/**",
+      "!*.md"
+    ],
+    "directories": {
+      "output": "dist-electron"
+    }
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "sql.js": "^1.17.0"
   }
 }

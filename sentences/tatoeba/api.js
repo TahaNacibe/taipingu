@@ -97,7 +97,7 @@ async function getSentence(id) {
   const chunkSize = await fetchJSONCached(
     import.meta.resolve('./chunk-size.json'),
   )
-  const chunk = await fetchJSON(
+  const chunk = await fetchJSONCached(
     import.meta.resolve(`./data/chunks/${Math.floor(id / chunkSize)}.json`),
   )
   return chunk[id % chunkSize]
@@ -148,6 +148,82 @@ export function makeSentenceProvider(settings) {
     next() {
       preloadSentence()
       return promisedSentenceBuffer.shift()
+    },
+  }
+}
+
+//
+
+/**
+ * Like makeSentenceProvider, but favours sentences that contain words the
+ * player struggles with.
+ * @param {object} settings same filters as makeSentenceProvider
+ * @param {() => Map<string, number>} getWeights word reading key -> weakness
+ */
+export function makeWeaknessProvider(settings, getWeights) {
+  const promisedIds = getSentenceIds(settings)
+  const promisedIdRandomizer = promisedIds.then(makeIdRandomizer)
+
+  const POOL_SIZE = 300
+  const WEAK_PROBABILITY = 0.8
+  const RECENT = 12
+
+  let pool = null // [id, score][] sorted best-first
+  const recent = []
+
+  async function buildPool() {
+    const weights = getWeights()
+    if (weights.size === 0) return []
+    const ids = await promisedIds
+    const readingsBySentence = await getReadingsBySentence()
+    const scored = []
+    for (const id of ids) {
+      const readings = readingsBySentence[id]
+      if (!readings) continue
+      let score = 0
+      for (const reading of readings) score += weights.get(reading) ?? 0
+      if (score > 0) scored.push([id, score])
+    }
+    scored.sort((a, b) => b[1] - a[1])
+    return scored.slice(0, POOL_SIZE)
+  }
+
+  function pickFromPool() {
+    const candidates = pool.filter(([id]) => !recent.includes(id))
+    const list = candidates.length ? candidates : pool
+    const total = list.reduce((sum, [, score]) => sum + score, 0)
+    let roll = Math.random() * total
+    for (const [id, score] of list) {
+      roll -= score
+      if (roll <= 0) return id
+    }
+    return list.at(-1)[0]
+  }
+
+  return {
+    async count() {
+      return (await promisedIds).length
+    },
+    /** Call after the player's weaknesses changed */
+    invalidate() {
+      pool = null
+    },
+    /** Whether the last sentence was picked because of a weakness */
+    lastWasTargeted: false,
+    async next() {
+      pool ||= await buildPool()
+      let id
+      this.lastWasTargeted = false
+      if (pool.length && Math.random() < WEAK_PROBABILITY) {
+        id = pickFromPool()
+        this.lastWasTargeted = true
+      } else {
+        id = (await promisedIdRandomizer)()
+      }
+      if (id === undefined) return
+      recent.push(id)
+      if (recent.length > RECENT) recent.shift()
+      return parseSentenceObject(await getSentence(id))
     },
   }
 }
