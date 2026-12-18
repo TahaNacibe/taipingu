@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c76363"/><stop offset="1" stop-color="#9c4040"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbeeee"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#3a0f12" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <rect x="2" y="2" width="1020" height="1020" rx="228" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4"/>
+  <!-- key base (the dark side of the keycap) -->
+  <rect x="190" y="228" width="644" height="620" rx="120" fill="#5e2326" filter="url(#sh)"/>
+  <!-- keycap top -->
+  <rect x="190" y="200" width="644" height="600" rx="120" fill="url(#cap)"/>
+  <rect x="250" y="252" width="524" height="470" rx="80" fill="none" stroke="#b55151" stroke-opacity=".14" stroke-width="6"/>
+  <path d="M552.6 261.4 486.8 241.0C482.7 256.4 473.2 277.3 465.9 288.2C443.2 327.7 401.0 389.9 321.5 439.4L370.6 477.1C416.4 445.3 458.7 401.7 490.4 359.5H620.3C613.5 387.7 594.0 427.2 570.3 459.8C541.7 440.8 513.1 422.2 489.1 408.5L448.7 449.9C471.8 464.4 501.8 484.8 531.3 506.6C493.6 544.3 443.2 581.1 364.7 605.1L417.3 651.0C488.2 624.2 539.9 585.6 579.9 543.4C598.5 558.4 615.3 572.5 627.6 583.8L670.7 532.5C657.5 521.6 639.8 508.4 620.3 494.4C652.5 449.0 675.2 400.4 687.5 363.6C691.6 352.2 697.5 340.0 702.5 331.4L656.2 302.7C646.2 305.9 630.7 307.7 616.7 307.7H524.5C529.9 297.8 541.3 277.3 552.6 261.4Z" fill="#b55151"/>
+  <!-- little typing cursor under the glyph -->
+  <rect x="392" y="684" width="240" height="22" rx="11" fill="#b55151" opacity=".9"/>
+</svg>

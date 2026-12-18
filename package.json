@@ -31,6 +31,15 @@
     ],
     "directories": {
       "output": "dist-electron"
+    },
+    "win": {
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "icon": "build/icon.png"
     }
   },
   "dependencies": {
