@@ -256,3 +256,39 @@ export function submitBest(name, value) {
   }
   return false
 }
+
+// STATS: one record per finished (or abandoned) run, kept in localStorage
+
+const STATS_KEY = 'taipingu-stats'
+const MAX_SESSIONS = 1500
+let statsCache = null
+
+/** @typedef {{t: number, mode: string, sentences: number, correct: number, mistakes: number, bestStreak: number, seconds: number, wpm: number}} Session */
+
+/** @returns {Session[]} oldest first */
+export function getSessions() {
+  statsCache ||= readJSON(STATS_KEY, { version: 1, sessions: [] })
+  return statsCache.sessions
+}
+
+export function recordSession(run) {
+  if (!run || !run.sentences) return
+  const sessions = getSessions()
+  sessions.push({
+    t: Date.now(),
+    mode: run.mode,
+    sentences: run.sentences,
+    correct: run.correct,
+    mistakes: run.mistakes,
+    bestStreak: run.bestStreak,
+    seconds: Math.round((run.elapsedMs || 0) / 1000),
+    wpm: run.wpmCount ? Math.round(run.wpmSum / run.wpmCount) : 0,
+  })
+  if (sessions.length > MAX_SESSIONS) sessions.splice(0, sessions.length - MAX_SESSIONS)
+  writeJSON(STATS_KEY, statsCache)
+}
+
+export function clearSessions() {
+  statsCache = { version: 1, sessions: [] }
+  writeJSON(STATS_KEY, statsCache)
+}

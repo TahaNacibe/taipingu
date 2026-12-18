@@ -27,9 +27,20 @@ let onChange = () => {}
 let toast = () => {}
 
 function meaningOf(item) {
+  if (item.type === 'kanji') return '' // meanings only for words
   const info = getCachedMeaning(item)
   if (!info?.meanings?.length) return ''
   return info.meanings.join(item.type === 'kanji' ? ', ' : ' · ')
+}
+
+/** Onyomi / kunyomi of a kanji, from the cached lookup */
+function readingsOf(item) {
+  if (item.type !== 'kanji') return { on: '', kun: '' }
+  const info = getCachedMeaning(item)
+  return {
+    on: (info?.on || []).join('、'),
+    kun: (info?.kun || []).join('、'),
+  }
 }
 
 function ago(timestamp) {
@@ -54,6 +65,9 @@ const SORTERS = {
 /** Items matching the current filter and search, sorted */
 function getVisibleItems() {
   let items = store.listVocab()
+  // A single-kanji word would show up twice (as a word and as a kanji): keep the word
+  const wordTexts = new Set(items.filter((i) => i.type === 'word').map((i) => i.text))
+  items = items.filter((i) => !(i.type === 'kanji' && wordTexts.has(i.text)))
   if (filter !== 'all') items = items.filter((i) => i.type === filter)
   const q = query.trim().toLowerCase()
   if (q) {
@@ -61,7 +75,9 @@ function getVisibleItems() {
       (i) =>
         i.text.includes(q) ||
         (i.kana || '').includes(q) ||
-        meaningOf(i).toLowerCase().includes(q),
+        meaningOf(i).toLowerCase().includes(q) ||
+        readingsOf(i).on.includes(q) ||
+        readingsOf(i).kun.includes(q),
     )
   }
   return items.sort(SORTERS[sort] || SORTERS.last)
@@ -78,10 +94,13 @@ function render() {
   list.innerHTML = shown
     .map((item) => {
       const meaning = meaningOf(item)
+      const { on, kun } = readingsOf(item)
       return `<div class="v-row${selected.has(item.id) ? ' selected' : ''}" data-id="${esc(item.id)}">
         <label class="v-check"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${selected.has(item.id) ? 'checked' : ''} /></label>
         <span class="v-text">${esc(item.text)}<span class="v-kind">${item.type}</span></span>
         <span class="v-kana">${esc(item.kana)}</span>
+        <span class="v-on">${esc(on)}</span>
+        <span class="v-kun">${esc(kun)}</span>
         <span class="v-meaning" title="${esc(meaning)}">${esc(meaning) || '<span class="muted">–</span>'}</span>
         <span class="v-num">${item.seen}</span>
         <span class="v-num${item.mistakes ? ' bad' : ''}">${item.mistakes}</span>
@@ -102,6 +121,8 @@ function render() {
   $('vocabShowMore').hidden = all.length <= limit
   $('vocabShowMore').textContent = `Show more (${all.length - limit} left)`
 
+  pullKanjiReadings(shown)
+
   const allShownSelected = all.length > 0 && all.every((i) => selected.has(i.id))
   $('vocabSelectAll').checked = allShownSelected
   $('selectedCount').textContent = selected.size
@@ -109,6 +130,24 @@ function render() {
   $('removeSelected').disabled = busy || selected.size === 0
   for (const id of ['exportAll', 'exportWords', 'exportKanji', 'fetchMeanings']) {
     $(id).disabled = busy
+  }
+}
+
+// Kanji readings are fetched once in the background and cached (localStorage)
+const pulled = new Set()
+let pulling = false
+async function pullKanjiReadings(items) {
+  const todo = items.filter(
+    (i) => i.type === 'kanji' && !getCachedMeaning(i) && !pulled.has(i.id),
+  )
+  if (!todo.length || pulling) return
+  pulling = true
+  todo.forEach((i) => pulled.add(i.id))
+  try {
+    await lookupMany(todo, undefined, 4)
+  } finally {
+    pulling = false
+    render()
   }
 }
 

@@ -54,13 +54,16 @@ async function createWindow() {
     minHeight: 600,
     backgroundColor: '#fff8f8',
     frame: false,
-    titleBarStyle: 'hidden',
     webPreferences: {
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.cjs'),
     },
   })
   mainWindow.loadURL(`http://127.0.0.1:${staticPort}/`)
+  const sendMaximized = () =>
+    mainWindow?.webContents.send('window:maximized', mainWindow.isMaximized())
+  mainWindow.on('maximize', sendMaximized)
+  mainWindow.on('unmaximize', sendMaximized)
   mainWindow.on('closed', () => {
     mainWindow = null
   })

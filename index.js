@@ -5,7 +5,10 @@ import {
   makeWeaknessProvider,
 } from './sentences/tatoeba/api.js'
 import * as store from './store.js'
+import { initLobby } from './lobby.js'
+import { initStatsPage, refreshStatsPage } from './stats-page.js'
 import {
+  ACCENT_SWATCHES,
   applyTheme,
   COLOR_KEYS,
   COLOR_LABELS,
@@ -111,7 +114,15 @@ function ensureProvider() {
 
 // RUN FLOW
 
+/** Save a run to the stats history (once) */
+function recordRunOnce(run) {
+  if (!run || run.recorded || !run.sentences) return
+  run.recorded = true
+  store.recordSession(run)
+}
+
 async function startRun(mode) {
+  recordRunOnce(state.run) // a paused run that gets replaced still counts
   hideSummary()
   closeDrawer()
   clearTimeout(advanceTimer)
@@ -140,6 +151,7 @@ function endRun(reason, missed = null, delay = 0) {
   clearTimeout(advanceTimer)
   stopAudio()
   store.flushVocab()
+  recordRunOnce(run)
   renderTimer(true)
 
   let newBest = false
@@ -993,6 +1005,9 @@ function renderTheme() {
   for (const input of document.querySelectorAll('#colorPickers input')) {
     input.value = colors[input.dataset.color]
   }
+  for (const dot of document.querySelectorAll('#accentSwatches .accent-dot')) {
+    dot.classList.toggle('active', dot.dataset.color.toLowerCase() === colors.accent.toLowerCase())
+  }
   const custom = document.querySelector('#themePresets [data-theme="custom"] .swatch')
   if (custom) {
     custom.style.setProperty('--a', colors.bg)
@@ -1023,6 +1038,22 @@ function buildThemeControls() {
       }
     })
     presets.append(button)
+  }
+
+  const swatches = $('accentSwatches')
+  for (const color of ACCENT_SWATCHES) {
+    const dot = document.createElement('button')
+    dot.className = 'accent-dot'
+    dot.dataset.color = color
+    dot.title = color
+    dot.style.setProperty('--c', color)
+    dot.addEventListener('click', () => {
+      updateSettings({
+        theme: 'custom',
+        customColors: { ...resolveColors(settings), accent: color },
+      })
+    })
+    swatches.append(dot)
   }
 
   const pickers = $('colorPickers')
@@ -1169,12 +1200,14 @@ function returnView() {
 }
 
 function setView(view) {
-  if (view === 'vocab' && state.view !== 'vocab') state.previousView = state.view
+  const sub = (v) => v === 'vocab' || v === 'stats'
+  if (sub(view) && !sub(state.view)) state.previousView = state.view
   state.view = view
   document.body.dataset.view = view
   hideTip()
   if (view === 'menu') renderMenu()
   if (view === 'vocab') refreshVocabPage()
+  if (view === 'stats') refreshStatsPage()
   if (view === 'game') {
     renderSettings()
     renderStats()
@@ -1212,9 +1245,10 @@ function updateVocabBadge() {
   $('vocabBadge').textContent = words + kanji
 }
 
-for (const button of document.querySelectorAll('[data-start]')) {
-  button.addEventListener('click', () => startRun(button.dataset.start))
-}
+const lobby = initLobby({
+  onStart: (mode) => startRun(mode),
+  isActive: () => state.view === 'menu' && !state.drawerOpen && !state.summaryOpen,
+})
 $('menuButton').addEventListener('click', () => {
   closeDrawer()
   setView('menu')
@@ -1223,6 +1257,11 @@ $('vocabButton').addEventListener('click', () => {
   closeDrawer()
   setView('vocab')
 })
+$('statsButton').addEventListener('click', () => {
+  closeDrawer()
+  setView('stats')
+})
+addEventListener('pagehide', () => recordRunOnce(state.run))
 $('resumeButton').addEventListener('click', resumeRun)
 $('endRunButton').addEventListener('click', () => endRun('manual'))
 
@@ -1440,7 +1479,7 @@ addEventListener('keydown', (e) => {
       hideSummary()
       setView('menu')
     } else if (state.drawerOpen) closeDrawer()
-    else if (state.view === 'vocab') setView(returnView())
+    else if (state.view === 'vocab' || state.view === 'stats') setView(returnView())
     else if (state.view === 'menu') resumeRun()
     else resetSentence()
     return
@@ -1462,6 +1501,9 @@ addEventListener('keydown', (e) => {
   if (state.view === 'menu') {
     const mode = { 1: 'classic', 2: 'weakness', 3: 'speed', 4: 'reverse' }[key]
     if (mode) startRun(mode)
+    // Enter on a focused button/link already clicks it natively
+    else if (key === 'Enter' && !e.target.closest?.('button, a'))
+      startRun(lobby.getSelected())
     return
   }
   if (state.view !== 'game') return
@@ -1513,6 +1555,7 @@ addEventListener('keydown', (e) => {
 
 // START
 
+initStatsPage({ onBack: () => setView(returnView()), showToast })
 initVocabPage({
   onBack: () => setView(returnView()),
   onVocabChanged: () => {

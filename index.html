@@ -27,6 +27,7 @@
     />
 
     <script defer src="./icons.js"></script>
+    <script type="module" src="titlebar.js"></script>
     <script type="module" src="index.js"></script>
     <link rel="stylesheet" href="index.css" />
   </head>
@@ -34,14 +35,21 @@
   <body class="loading" data-view="menu">
     <!-- TOP BAR -->
     <header id="topbar">
-      <div class="bar-group">
-        <button id="menuButton" class="chip" title="Choose a mode">
+      <div class="bar-group brand">
+        <img src="favicon.png" alt="" width="18" height="18" />
+        <span class="brand-name">Taipingu</span>
+      </div>
+
+      <div class="bar-group nav">
+        <button id="menuButton" class="bar-btn" title="Home / modes">
           <custom-icon name="grid"></custom-icon>
           <span id="modeLabel">Modes</span>
         </button>
-        <button id="vocabButton" class="chip" title="Words and kanji you have seen">
+        <button id="statsButton" class="bar-btn" title="Statistics">
+          <svg class="ic-stats" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+        </button>
+        <button id="vocabButton" class="bar-btn" title="Vocabulary">
           <custom-icon name="book"></custom-icon>
-          <span>Vocabulary</span>
           <span id="vocabBadge" class="badge">0</span>
         </button>
       </div>
@@ -56,7 +64,7 @@
           <span id="streakValue" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Accuracy</span>
+          <span class="stat-label">Acc</span>
           <span id="accuracyValue" class="stat-value">–</span>
         </div>
         <div class="stat" id="speedStat">
@@ -69,18 +77,10 @@
       </div>
 
       <div class="bar-group right">
-        <button class="chip toggle quick" id="quickFurigana" data-setting="furigana" title="Furigana (Tab)">
-          ふりがな
-        </button>
-        <button class="chip toggle quick" id="quickHint" data-setting="hintLetter" title="Expected-letter hint on the dot">
-          ヒント
-        </button>
-        <button class="chip toggle quick" id="quickTranslation" data-setting="translationEnabled" title="Translation">
-          翻訳
-        </button>
-        <button class="chip toggle quick" id="quickAudio" data-setting="audio" title="Voice (Space)">
-          音声
-        </button>
+        <button class="bar-btn toggle quick" id="quickFurigana" data-setting="furigana" title="Furigana (Tab)">ふりがな</button>
+        <button class="bar-btn toggle quick" id="quickHint" data-setting="hintLetter" title="Expected-letter hint on the dot">ヒント</button>
+        <button class="bar-btn toggle quick" id="quickTranslation" data-setting="translationEnabled" title="Translation">翻訳</button>
+        <button class="bar-btn toggle quick" id="quickAudio" data-setting="audio" title="Voice (Space)">音声</button>
         <span class="divider"></span>
         <button id="themeButton" class="icon-btn" title="Switch light / dark theme">
           <custom-icon id="themeIcon" name="moon"></custom-icon>
@@ -89,89 +89,175 @@
           <custom-icon name="sliders"></custom-icon>
         </button>
       </div>
+
+      <div class="tb-controls" hidden>
+        <button id="tbMin" class="tb-btn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+        </button>
+        <button id="tbMax" class="tb-btn" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" class="i-max"><rect x="2.5" y="2.5" width="7" height="7" rx="1" /></svg>
+          <svg viewBox="0 0 12 12" class="i-restore"><rect x="2.5" y="4" width="5.5" height="5.5" rx="1" /><path d="M4 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H8" /></svg>
+        </button>
+        <button id="tbClose" class="tb-btn close" title="Close" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
+        </button>
+      </div>
     </header>
     <div id="timerTrack"><div id="timerBar"></div></div>
 
-    <!-- MODE SELECT -->
+    <!-- MODE SELECT (lobby) -->
     <section id="menuView" class="view">
-      <div class="view-inner">
-        <h1 class="view-title">Choose a mode</h1>
+      <div class="lobby">
+        <aside class="lobby-side">
+          <div class="logo">
+            <span class="logo-jp">タイピング</span>
+            <span class="logo-en">TAIPINGU</span>
+          </div>
 
-        <div id="resumeBox" class="resume-box" hidden>
-          <span id="resumeText"></span>
-          <span class="spacer"></span>
-          <button id="resumeButton" class="btn primary">Resume</button>
-          <button id="endRunButton" class="btn">End run</button>
-        </div>
+          <div id="resumeBox" class="resume-box" hidden>
+            <span id="resumeText"></span>
+            <span class="spacer"></span>
+            <button id="resumeButton" class="btn primary small">Resume</button>
+            <button id="endRunButton" class="btn small">End</button>
+          </div>
 
-        <div class="mode-grid">
-          <article class="mode-card">
-            <header>
+          <p class="side-label">Select mode</p>
+          <nav class="mode-list" id="modeList" aria-label="Game modes">
+            <button class="mode-item active" data-mode="classic">
               <span class="mode-key">1</span>
-              <h2>Classic <span class="jp">基本</span></h2>
-            </header>
-            <p>
-              Endless sentences. Finish one, see if you got it right, press
-              Enter for the next.
-            </p>
-            <div class="mode-meta" id="metaClassic"></div>
-            <button class="btn primary" data-start="classic">Start</button>
-          </article>
-
-          <article class="mode-card">
-            <header>
+              <span class="mode-name"><strong>Classic</strong><small>基本 · endless sentences</small></span>
+            </button>
+            <button class="mode-item" data-mode="weakness">
               <span class="mode-key">2</span>
-              <h2>Weak spots <span class="jp">弱点</span></h2>
-            </header>
-            <p>
-              Sentences are picked to hit the words you get wrong most often.
-              The more you slip, the more they come back.
-            </p>
-            <div class="mode-meta" id="metaWeakness"></div>
-            <button class="btn primary" data-start="weakness">Start</button>
-          </article>
-
-          <article class="mode-card">
-            <header>
+              <span class="mode-name"><strong>Weak spots</strong><small>弱点 · train your mistakes</small></span>
+            </button>
+            <button class="mode-item" data-mode="speed">
               <span class="mode-key">3</span>
-              <h2>Speed challenge <span class="jp">速攻</span></h2>
-            </header>
-            <p>
-              Beat the clock: type as many sentences as you can before time
-              runs out. Short sentences, no waiting between them.
-            </p>
-            <label class="inline-field">
-              <span>Duration</span>
-              <select id="menuSpeedSeconds">
-                <option value="30">30 seconds</option>
-                <option value="60">60 seconds</option>
-                <option value="120">2 minutes</option>
-                <option value="180">3 minutes</option>
-              </select>
-            </label>
-            <div class="mode-meta" id="metaSpeed"></div>
-            <button class="btn primary" data-start="speed">Start</button>
-          </article>
-
-          <article class="mode-card">
-            <header>
+              <span class="mode-name"><strong>Speed challenge</strong><small>速攻 · beat the clock</small></span>
+            </button>
+            <button class="mode-item" data-mode="reverse">
               <span class="mode-key">4</span>
-              <h2>Reverse <span class="jp">逆</span></h2>
-            </header>
-            <p>
-              You see the English sentence and type it in Japanese from
-              memory. <kbd>Tab</kbd> peeks at the answer, but counts as a
-              miss.
-            </p>
-            <div class="mode-meta" id="metaReverse"></div>
-            <button class="btn primary" data-start="reverse">Start</button>
-          </article>
-        </div>
+              <span class="mode-name"><strong>Reverse</strong><small>逆 · English to Japanese</small></span>
+            </button>
+          </nav>
 
-        <p class="menu-note">
-          You need a physical keyboard to play. Sentences come from
-          <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a>.
-        </p>
+          <p class="menu-note">
+            <kbd>↑</kbd> <kbd>↓</kbd> choose · <kbd>enter</kbd> start<br />
+            A physical keyboard is required. Sentences from
+            <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a>.
+          </p>
+        </aside>
+
+        <div class="lobby-stage" id="lobbyStage" data-mode="classic">
+          <div class="scene-box">
+            <svg id="lobbyScene" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+
+              <!-- CLASSIC: keyboard + typed word -->
+              <g class="scene" data-scene="classic">
+                <g class="typed" text-anchor="middle">
+                  <text x="208" y="132" class="typed-char c0">タ</text>
+                  <text x="264" y="132" class="typed-char c1">イ</text>
+                  <text x="320" y="132" class="typed-char c2">プ</text>
+                  <text x="376" y="132" class="typed-char c3">ン</text>
+                  <text x="432" y="132" class="typed-char c4">グ</text>
+                </g>
+                <g class="caret-move"><rect class="caret" x="178" y="86" width="3" height="56" rx="1.5" /></g>
+                <g id="keyboard"></g>
+              </g>
+
+              <!-- WEAK SPOTS: target + wobbling mistakes -->
+              <g class="scene" data-scene="weakness">
+                <g class="target">
+                  <circle cx="320" cy="185" r="96" class="ring r1" />
+                  <circle cx="320" cy="185" r="70" class="ring r2" />
+                  <circle cx="320" cy="185" r="44" class="ring r3" />
+                  <circle cx="320" cy="185" r="18" class="ring r4" />
+                  <circle cx="320" cy="185" r="18" class="pulse" />
+                  <circle cx="320" cy="185" r="18" class="pulse p2" />
+                </g>
+                <g class="dart">
+                  <line x1="0" y1="0" x2="86" y2="-86" class="dart-shaft" />
+                  <polygon points="86,-86 112,-92 92,-112" class="dart-feather" />
+                </g>
+                <g class="chip chip-a"><rect x="120" y="108" width="56" height="56" rx="14" /><text x="148" y="148">シ</text></g>
+                <g class="chip chip-b"><rect x="468" y="222" width="56" height="56" rx="14" /><text x="496" y="262">ツ</text></g>
+                <g class="chip chip-c"><rect x="130" y="250" width="56" height="56" rx="14" /><text x="158" y="290">ぬ</text></g>
+              </g>
+
+              <!-- SPEED: stopwatch -->
+              <g class="scene" data-scene="speed">
+                <g class="streaks">
+                  <line x1="60" y1="130" x2="150" y2="130" style="--d:0s" />
+                  <line x1="30" y1="170" x2="140" y2="170" style="--d:-.4s" />
+                  <line x1="70" y1="210" x2="170" y2="210" style="--d:-.8s" />
+                  <line x1="40" y1="250" x2="130" y2="250" style="--d:-1.2s" />
+                  <line x1="500" y1="140" x2="590" y2="140" style="--d:-.6s" />
+                  <line x1="520" y1="230" x2="610" y2="230" style="--d:-1s" />
+                </g>
+                <rect x="306" y="62" width="28" height="14" rx="4" class="watch-btn" />
+                <rect x="312" y="74" width="16" height="12" class="watch-btn" />
+                <circle cx="320" cy="190" r="100" class="watch-face" />
+                <circle cx="320" cy="190" r="86" class="watch-inner" />
+                <circle cx="320" cy="190" r="86" class="watch-arc" pathLength="100" />
+                <g class="ticks"></g>
+                <g class="hand"><line x1="320" y1="190" x2="320" y2="122" /><circle cx="320" cy="190" r="7" /></g>
+                <text x="320" y="238" class="watch-label" text-anchor="middle">速攻</text>
+              </g>
+
+              <!-- REVERSE: flipping cards -->
+              <g class="scene" data-scene="reverse">
+                <g class="flip flip-a">
+                  <rect x="110" y="110" width="160" height="150" rx="22" class="card" />
+                  <text x="190" y="198" text-anchor="middle" class="card-text t1">Cat</text>
+                  <text x="190" y="198" text-anchor="middle" class="card-text t2">ねこ</text>
+                </g>
+                <g class="flip flip-b">
+                  <rect x="370" y="140" width="160" height="150" rx="22" class="card" />
+                  <text x="450" y="228" text-anchor="middle" class="card-text t1">Hi</text>
+                  <text x="450" y="228" text-anchor="middle" class="card-text t2">やあ</text>
+                </g>
+                <g class="swap">
+                  <path d="M296 176 h46 m-12 -12 l12 12 -12 12" />
+                  <path d="M344 224 h-46 m12 12 l-12 -12 12 -12" />
+                </g>
+              </g>
+
+            </svg>
+          </div>
+
+          <div class="detail">
+            <div class="detail-body" data-detail="classic">
+              <h1>Classic <span class="jp">基本</span></h1>
+              <p>Endless sentences. Finish one, see if you got it right, press Enter for the next.</p>
+              <div class="mode-meta" id="metaClassic"></div>
+            </div>
+            <div class="detail-body" data-detail="weakness" hidden>
+              <h1>Weak spots <span class="jp">弱点</span></h1>
+              <p>Sentences are picked to hit the words you get wrong most often. The more you slip, the more they come back.</p>
+              <div class="mode-meta" id="metaWeakness"></div>
+            </div>
+            <div class="detail-body" data-detail="speed" hidden>
+              <h1>Speed challenge <span class="jp">速攻</span></h1>
+              <p>Beat the clock: type as many sentences as you can before time runs out. Short sentences, no waiting between them.</p>
+              <label class="inline-field">
+                <span>Duration</span>
+                <select id="menuSpeedSeconds">
+                  <option value="30">30 seconds</option>
+                  <option value="60">60 seconds</option>
+                  <option value="120">2 minutes</option>
+                  <option value="180">3 minutes</option>
+                </select>
+              </label>
+              <div class="mode-meta" id="metaSpeed"></div>
+            </div>
+            <div class="detail-body" data-detail="reverse" hidden>
+              <h1>Reverse <span class="jp">逆</span></h1>
+              <p>You see the English sentence and type it in Japanese from memory. <kbd>Tab</kbd> peeks at the answer, but counts as a miss.</p>
+              <div class="mode-meta" id="metaReverse"></div>
+            </div>
+            <button id="startButton" class="btn primary big">Start <kbd>enter</kbd></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -218,6 +304,11 @@
       <p class="keyboard-note">Switch to a computer with a keyboard to play.</p>
     </main>
 
+    <!-- STATISTICS -->
+    <section id="statsView" class="view">
+      <div class="view-inner wide" id="statsRoot"></div>
+    </section>
+
     <!-- VOCABULARY -->
     <section id="vocabView" class="view">
       <div class="view-inner wide">
@@ -263,6 +354,8 @@
             <label class="v-check"><input type="checkbox" id="vocabSelectAll" title="Select everything shown" /></label>
             <span class="v-text">Item</span>
             <span class="v-kana">Reading</span>
+            <span class="v-on">Onyomi</span>
+            <span class="v-kun">Kunyomi</span>
             <span class="v-meaning">Meaning</span>
             <span class="v-num">Seen</span>
             <span class="v-num">Misses</span>
@@ -382,6 +475,8 @@
         <section>
           <h3>Colors</h3>
           <div class="presets" id="themePresets"></div>
+          <p class="sub-label">Accent</p>
+          <div class="accent-swatches" id="accentSwatches"></div>
           <div class="pickers" id="colorPickers"></div>
           <button id="resetColors" class="btn small">Reset custom colors</button>
         </section>
