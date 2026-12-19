@@ -1,0 +1,13 @@
+{
+  "appId": "link.taipingu.mobile",
+  "appName": "Taipingu",
+  "webDir": "www",
+  "backgroundColor": "#fff8f8",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

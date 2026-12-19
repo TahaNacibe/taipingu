@@ -24,6 +24,22 @@
 If you're learning Japanese, you win the game when your reading speed catches up to your typing speed.  
 がんばって！
 
+# Android app
+
+The Android app is the same code as the website, wrapped with [Capacitor](https://capacitorjs.com/). `mobile.js` adds the phone-specific parts (on-screen keyboard input, back button) and does nothing on desktop.
+
+Needs JDK 21 and the Android SDK (installing [Android Studio](https://developer.android.com/studio) gives you both).
+
+```
+bun install
+bun run android:apk     # builds android/app/build/outputs/apk/debug/app-debug.apk
+bun run android:open    # or open the project in Android Studio
+```
+
+After changing any web file, `bun run android:sync` copies it into the Android project (`www/` is generated, don't edit it).
+
+Pushing to `main` also builds the APK on GitHub: open the **Android APK** workflow run and download the `taipingu-apk` artifact. Pushing a tag like `v1.0.1` attaches the APK to a GitHub release. To try the phone layout on a desktop, open the page with `?app` at the end of the URL.
+
 # Want to contribute?
 
 If you found a bug or if you want to suggest a feature, you can [open an issue](https://github.com/entibo/taipingu/issues).  

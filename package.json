@@ -14,9 +14,17 @@
     "data:pull": "bun sentences/tatoeba/scripts/pipeline.mjs pull",
     "data:generate": "bun sentences/tatoeba/scripts/pipeline.mjs generate",
     "data:build": "bun run data:pull && bun run data:generate",
-    "voices:pull": "bun sentences/tatoeba/scripts/pull-voices.mjs"
+    "voices:pull": "bun sentences/tatoeba/scripts/pull-voices.mjs",
+    "android:www": "node scripts/build-www.mjs",
+    "android:sync": "node scripts/build-www.mjs && cap sync android",
+    "android:open": "bun run android:sync && cap open android",
+    "android:apk": "node scripts/build-apk.mjs"
   },
   "devDependencies": {
+    "@capacitor/android": "^7",
+    "@capacitor/app": "^7",
+    "@capacitor/cli": "^7",
+    "@capacitor/core": "^7",
     "csv-parse": "^5.6.0",
     "electron": "^36.0.0",
     "electron-builder": "^26.0.0"
@@ -27,7 +35,12 @@
     "files": [
       "**/*",
       "!sentences/tatoeba/tmp/**",
-      "!*.md"
+      "!*.md",
+      "!android/**",
+      "!www/**",
+      "!scripts/**",
+      "!.github/**",
+      "!capacitor.config.json"
     ],
     "directories": {
       "output": "dist-electron"

@@ -1517,12 +1517,12 @@ body.drawer-open #settingsDrawer {
   .summary-stats {
     grid-template-columns: repeat(2, 1fr);
   }
-  /* Typing needs a keyboard */
-  #stage,
-  #footer {
+  /* Typing needs a keyboard (the Android app brings its own, see mobile.js) */
+  html:not(.is-app) #stage,
+  html:not(.is-app) #footer {
     display: none;
   }
-  .keyboard-note {
+  html:not(.is-app) .keyboard-note {
     display: block;
   }
 }
@@ -2207,3 +2207,101 @@ body[data-view='stats'] #statsView { display: block; }
 .st-empty.big { padding: 18px; border: 1px dashed var(--border); border-radius: 8px; text-align: center; }
 @media (max-width: 860px) { .st-grid-2 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #statsView * { animation: none !important; } .st-line { stroke-dashoffset: 0; } }
+
+/* ANDROID APP (see mobile.js) */
+
+#softKeys {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 16px; /* anything smaller makes some browsers zoom on focus */
+}
+#softKeysHint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  z-index: 30;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+}
+#softKeysHint[hidden] {
+  display: none;
+}
+html.is-app {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+html.is-app body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.is-app .kb-only {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* Two-row top bar: logo, modes and live stats, then the quick toggles */
+  html.is-app #topbar {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 2px 10px;
+    padding: 6px 10px 6px 12px;
+  }
+  html.is-app .brand-name {
+    display: none;
+  }
+  html.is-app .bar-group.stats {
+    gap: 14px;
+  }
+  html.is-app body:not([data-view='game']) .bar-group.stats {
+    display: none;
+  }
+  html.is-app .vocab-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html.is-app .vocab-head .muted {
+    display: none;
+  }
+  html.is-app .bar-group.right {
+    margin-left: auto;
+    padding-right: 0;
+  }
+  html.is-app .bar-group.right .divider {
+    display: none;
+  }
+  /* While playing, the quick toggles get a row of their own */
+  html.is-app body[data-view='game'] .bar-group.right {
+    order: 4;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  html.is-app body[data-view='game'] .quick {
+    display: inline-flex !important;
+    height: 34px;
+  }
+  html.is-app body[data-view='game'] .bar-group.right .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  /* Keyboard shortcut hints mean nothing on a phone */
+  html.is-app #footer > span {
+    display: none;
+  }
+  html.is-app #footer {
+    justify-content: center;
+  }
+}
